@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Clifford Attractor with Zoom & Pan</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+  </head>
+  <body>
+    <script>
+      // Clifford parameters.[web:219][web:222]
+      const a = -1.4, b = 1.6, c = 1.0, d = 0.7;
+
+      let x = 0.01, y = 0.0;
+      const pointsPerFrame = 5000;
+      let baseScale;
+      let zoom = 1;
+      let offsetX = 0, offsetY = 0;
+      let dragging = false, lastX = 0, lastY = 0;
+
+      function setup() {
+        createCanvas(windowWidth, windowHeight);
+        colorMode(HSB, 360, 100, 100);
+        background(0);
+        baseScale = min(width, height) * 0.13;
+        strokeWeight(1);
+      }
+
+      function windowResized() {
+        resizeCanvas(windowWidth, windowHeight);
+        background(0);
+        baseScale = min(width, height) * 0.13;
+      }
+
+      function draw() {
+        // keep drawing on existing background (no clear)
+        push();
+        translate(width / 2 + offsetX, height / 2 + offsetY);
+        scale(zoom);
+
+        const scaleFactor = baseScale;
+
+        for (let i = 0; i < pointsPerFrame; i++) {
+          const xNext = Math.sin(a * y) + c * Math.cos(a * x);
+          const yNext = Math.sin(b * x) + d * Math.cos(b * y);
+          x = xNext;
+          y = yNext;
+
+          const sx = x * scaleFactor;
+          const sy = y * scaleFactor;
+
+          const angle = Math.atan2(y, x);
+          const hue = ((angle / (2 * Math.PI)) * 360 + 360) % 360;
+
+          stroke(hue, 80, 100, 40);
+          point(sx, sy);
+        }
+        pop();
+      }
+
+      // Zoom with mouse wheel.[web:244][web:126]
+      function mouseWheel(event) {
+        const factor = event.deltaY > 0 ? 0.9 : 1.1;
+        zoom *= factor;
+        zoom = constrain(zoom, 0.1, 50);
+        return false;
+      }
+
+      // Pan with mouse drag.
+      function mousePressed() {
+        dragging = true;
+        lastX = mouseX;
+        lastY = mouseY;
+      }
+
+      function mouseDragged() {
+        if (dragging) {
+          offsetX += mouseX - lastX;
+          offsetY += mouseY - lastY;
+          lastX = mouseX;
+          lastY = mouseY;
+        }
+      }
+
+      function mouseReleased() {
+        dragging = false;
+      }
+    </script>
+  </body>
+</html>
